@@ -1,0 +1,168 @@
+#include <stdio.h>
+#include <string.h>
+
+struct Diagnostic{
+    char patient[50];
+    char diagnosis[100];
+};
+
+int main(){
+
+    char user[20], pass[20], search[50];
+    struct Diagnostic d[100];
+    int choice, count = 0, i, found;
+
+    printf("===== Doctor Login =====\n");
+
+    printf("Username: ");
+    scanf("%s", user);
+
+    printf("Password: ");
+    scanf("%s", pass);
+
+    if(strcmp(user,"doctor") != 0 || strcmp(pass,"1234") != 0){
+        printf("Invalid Login!\n");
+        return 0;
+    }
+
+    do{
+
+        printf("\n===== Doctor Menu =====\n");
+        printf("1. Add Schedule\n");
+        printf("2. View Schedule\n");
+        printf("3. Add Diagnostic\n");
+        printf("4. View Diagnostic Report\n");
+        printf("5. Search Diagnostic\n");
+        printf("0. Logout\n");
+
+        printf("Enter Choice: ");
+        scanf("%d",&choice);
+
+        switch(choice){
+
+        case 1:{
+
+            FILE *fp = fopen("schedule.txt","a");
+
+            char doctor[50], day[20], time[20];
+
+            printf("Doctor Name: ");
+            scanf("%s", doctor);
+
+            printf("Day: ");
+            scanf("%s", day);
+
+            printf("Time: ");
+            scanf("%s", time);
+
+            fprintf(fp,"%s %s %s\n",doctor,day,time);
+
+            fclose(fp);
+
+            printf("Schedule Added!\n");
+            break;
+        }
+
+        case 2:{
+
+            FILE *fp = fopen("schedule.txt","r");
+
+            char doctor[50], day[20], time[20];
+
+            printf("\n--- Doctor Schedule ---\n");
+
+            while(fscanf(fp,"%s %s %s",
+            doctor,day,time) != EOF){
+
+                printf("%s | %s | %s\n",
+                doctor,day,time);
+            }
+
+            fclose(fp);
+            break;
+        }
+
+        case 3:
+
+            printf("Patient Name: ");
+            scanf("%s", d[count].patient);
+
+            printf("Diagnosis: ");
+            scanf(" %[^\n]", d[count].diagnosis);
+
+            FILE *fp;
+            fp = fopen("diagnostic.txt","a");
+
+            fprintf(fp,"%s|%s\n",
+            d[count].patient,
+            d[count].diagnosis);
+
+            fclose(fp);
+
+            count++;
+
+            printf("Diagnostic Added!\n");
+            break;
+
+        case 4:{
+
+            FILE *fp = fopen("diagnostic.txt","r");
+
+            char patient[50], diagnosis[100];
+
+            printf("\n--- Diagnostic Report ---\n");
+
+            while(fscanf(fp,"%[^|]|%[^\n]\n",
+            patient,diagnosis) != EOF){
+
+                printf("Patient: %s\n", patient);
+                printf("Diagnosis: %s\n\n", diagnosis);
+            }
+
+            fclose(fp);
+            break;
+        }
+
+        case 5:{
+
+            FILE *fp = fopen("diagnostic.txt","r");
+
+            char patient[50], diagnosis[100];
+
+            found = 0;
+
+            printf("Enter Patient Name: ");
+            scanf("%s", search);
+
+            while(fscanf(fp,"%[^|]|%[^\n]\n",
+            patient,diagnosis) != EOF){
+
+                if(strcmp(search,patient)==0){
+
+                    printf("\nPatient: %s\n", patient);
+                    printf("Diagnosis: %s\n", diagnosis);
+
+                    found = 1;
+                }
+            }
+
+            if(found == 0){
+                printf("Record Not Found!\n");
+            }
+
+            fclose(fp);
+            break;
+        }
+
+        case 0:
+            printf("Logout Successful!\n");
+            break;
+
+        default:
+            printf("Invalid Choice!\n");
+        }
+
+    }while(choice != 0);
+
+    return 0;
+}
